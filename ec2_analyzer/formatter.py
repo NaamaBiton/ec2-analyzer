@@ -116,7 +116,21 @@ def display_csv(results: list[dict]) -> None:
     sys.stdout.write(out.getvalue())
 
 
-def display_results(results: list[dict], fmt: str) -> None:
+_VERDICT_ORDER = {"IDLE": 0, "UNDERUTILIZED": 1, "ACTIVE": 2, "STOPPED": 3, "UNKNOWN": 4}
+
+
+def _sort_results(results: list[dict], sort_by: str | None) -> list[dict]:
+    if sort_by == "cost":
+        return sorted(results, key=lambda r: r.get("cost_per_month") or 0.0, reverse=True)
+    if sort_by == "verdict":
+        return sorted(results, key=lambda r: _VERDICT_ORDER.get(r["verdict"], 99))
+    if sort_by == "cpu":
+        return sorted(results, key=lambda r: r["avg_cpu"] if r["avg_cpu"] is not None else float("inf"))
+    return results
+
+
+def display_results(results: list[dict], fmt: str, sort_by: str | None = None) -> None:
+    results = _sort_results(results, sort_by)
     if fmt == "json":
         display_json(results)
     elif fmt == "csv":

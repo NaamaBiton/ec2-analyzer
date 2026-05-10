@@ -1,5 +1,7 @@
 # ec2-analyzer
 
+![CI](https://github.com/NaamaBiton/ec2-analyzer/actions/workflows/ci.yml/badge.svg)
+
 CLI tool that analyzes whether your AWS EC2 instances are actively in use or idle, based on CloudWatch CPU and network metrics. Reports on-demand cost per instance. Uses your existing AWS SSO CLI credentials.
 
 ## How it works
@@ -58,6 +60,7 @@ Options:
   --profile TEXT             AWS SSO profile name.
   --days INTEGER             Days of CloudWatch history to analyze. [default: 90]
   --output [table|json|csv]  Output format. [default: table]
+  --sort [cost|verdict|cpu]  Sort results by cost (desc), verdict (IDLE first), or CPU (asc).
   --dry-run                  Check required AWS permissions without scanning.
   --help                     Show this message and exit.
 ```
@@ -82,6 +85,9 @@ ec2-analyzer --profile my-sso-profile --days 14 --output csv > report.csv
 
 # Output as JSON for scripting
 ec2-analyzer --profile my-sso-profile --region eu-west-1 --output json
+
+# Show most expensive idle instances first
+ec2-analyzer --profile my-sso-profile --sort cost
 ```
 
 ## Required IAM permissions

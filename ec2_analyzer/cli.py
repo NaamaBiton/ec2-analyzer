@@ -17,7 +17,8 @@ from .scanner import list_regions, scan_account, scan_region
 @click.option("--days", default=90, show_default=True, type=click.IntRange(1, 455), help="Days of CloudWatch history to analyze.")
 @click.option("--output", "fmt", type=click.Choice(["table", "json", "csv"]), default="table", show_default=True, help="Output format.")
 @click.option("--dry-run", is_flag=True, help="Check required AWS permissions without scanning.")
-def main(region: str, ec2_instance: str, profile: str, days: int, fmt: str, dry_run: bool) -> None:
+@click.option("--sort", "sort_by", type=click.Choice(["cost", "verdict", "cpu"]), default=None, help="Sort results by cost (desc), verdict (IDLE first), or CPU (asc).")
+def main(region: str, ec2_instance: str, profile: str, days: int, fmt: str, dry_run: bool, sort_by: str) -> None:
     """Analyze EC2 instance utilization using CloudWatch metrics.
 
     Verdicts: IDLE · UNDERUTILIZED · ACTIVE · STOPPED · UNKNOWN
@@ -64,7 +65,7 @@ def main(region: str, ec2_instance: str, profile: str, days: int, fmt: str, dry_
         console.print("[yellow]No instances found.[/yellow]")
         return
 
-    display_results(results, fmt)
+    display_results(results, fmt, sort_by)
 
 
 def _scan_all_regions(session: boto3.Session, days: int) -> list[dict]:

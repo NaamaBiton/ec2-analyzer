@@ -12,5 +12,14 @@ dependencies = [
     "rich>=13.0",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "bandit>=1.7",
+]
+
 [project.scripts]
 ec2-analyzer = "ec2_analyzer.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
